@@ -1,0 +1,6 @@
+{
+  "name": "IAppClean",
+  "description": "Detecta y ayuda a eliminar restos de aplicaciones desinstaladas con datos guardados y archivos APK en conflicto que impiden instalar nuevas versiones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
