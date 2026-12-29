@@ -16,4 +16,6 @@ tienes shizuku activo
 y esta app con shizuku lo hace mas facil y tiene mas probabilidades de triunfo
 
 si no sabes que es shizuku escoge la version sin la S antes del .apk
-a los usuarios con shizuku lo contrario
+a los usuarios con shizuku lo contrario, escogan la versión con S antes del APK
+
+en ambas versiones tocarlas y luego le darás a view raw y esperar, y se instalará automáticamente
