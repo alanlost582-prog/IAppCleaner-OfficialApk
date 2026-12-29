@@ -25,6 +25,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -32,9 +35,11 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.FolderDelete
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,8 +73,10 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.RemnantItem
 import com.example.data.RemnantType
+import com.example.data.VerificationPrompt
 import com.example.data.formatFileSize
 import com.example.data.formatTimestamp
+import com.example.shizuku.ShizukuStatus
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.OnWarningContainerDark
 import com.example.ui.theme.OnWarningContainerLight
@@ -122,6 +129,204 @@ fun AppBrandHeader(
             )
         }
     }
+}
+
+@Composable
+fun ShizukuStatusBanner(
+    status: ShizukuStatus,
+    uidLabel: String?,
+    onActionClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val (containerColor, contentColor, icon, statusText, actionLabel) = when (status) {
+        ShizukuStatus.CONNECTED -> ShizukuVisual(
+            bg = MaterialTheme.colorScheme.primaryContainer,
+            fg = MaterialTheme.colorScheme.onPrimaryContainer,
+            icon = Icons.Rounded.Bolt,
+            text = stringResource(R.string.shizuku_status_connected, uidLabel ?: "ADB"),
+            action = null,
+        )
+        ShizukuStatus.PERMISSION_REQUIRED -> ShizukuVisual(
+            bg = warningContainerColor(),
+            fg = onWarningContainerColor(),
+            icon = Icons.Rounded.Security,
+            text = stringResource(R.string.shizuku_status_permission),
+            action = stringResource(R.string.shizuku_btn_authorize),
+        )
+        ShizukuStatus.NOT_RUNNING -> ShizukuVisual(
+            bg = MaterialTheme.colorScheme.secondaryContainer,
+            fg = MaterialTheme.colorScheme.onSecondaryContainer,
+            icon = Icons.Rounded.Security,
+            text = stringResource(R.string.shizuku_status_not_running),
+            action = stringResource(R.string.shizuku_btn_open),
+        )
+        ShizukuStatus.NOT_INSTALLED -> ShizukuVisual(
+            bg = MaterialTheme.colorScheme.surfaceContainerHigh,
+            fg = MaterialTheme.colorScheme.onSurfaceVariant,
+            icon = Icons.Rounded.Security,
+            text = stringResource(R.string.shizuku_status_not_installed),
+            action = stringResource(R.string.shizuku_btn_refresh),
+        )
+    }
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("shizuku_status_banner"),
+        shape = RoundedCornerShape(20.dp),
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(contentColor.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = stringResource(R.string.cd_shizuku_status),
+                    tint = contentColor,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.shizuku_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = contentColor,
+                )
+                Text(
+                    text = statusText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = contentColor.copy(alpha = 0.88f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (actionLabel != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                FilledTonalButton(
+                    onClick = onActionClick,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("shizuku_action_button"),
+                    shape = RoundedCornerShape(24.dp),
+                ) {
+                    Text(
+                        text = actionLabel,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    }
+}
+
+private data class ShizukuVisual(
+    val bg: Color,
+    val fg: Color,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val text: String,
+    val action: String?,
+)
+
+@Composable
+fun UninstallVerificationDialog(
+    prompt: VerificationPrompt,
+    onConfirmWorked: () -> Unit,
+    onConfirmFailed: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.CleaningServices,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp),
+            )
+        },
+        title = {
+            Text(
+                text = stringResource(R.string.verify_dialog_title),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = stringResource(R.string.verify_dialog_body, prompt.appLabel, prompt.packageName),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!prompt.lastCommandOutput.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Text(
+                            text = prompt.lastCommandOutput,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMono),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.verify_dialog_no_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirmWorked,
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("verify_yes_button"),
+            ) {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.verify_dialog_yes))
+            }
+        },
+        dismissButton = {
+            FilledTonalButton(
+                onClick = onConfirmFailed,
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("verify_no_button"),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ),
+            ) {
+                Icon(Icons.Rounded.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.verify_dialog_no))
+            }
+        },
+    )
 }
 
 @Composable
@@ -301,6 +506,13 @@ fun RemnantListCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     StatusPill(text = badgeText, containerColor = badgeBg, contentColor = badgeFg)
+                    if (item.detectedViaShizuku) {
+                        StatusPill(
+                            text = stringResource(R.string.badge_shizuku),
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
                     if (item.isSystemApp) {
                         StatusPill(
                             text = stringResource(R.string.badge_system),
@@ -391,9 +603,11 @@ fun CommandCopyBox(
 fun RemnantDetailSheet(
     item: RemnantItem,
     isIgnored: Boolean,
+    shizukuConnected: Boolean,
     loadIcon: (String) -> Drawable?,
     onDismiss: () -> Unit,
-    onUninstallPackage: (String) -> Unit,
+    onUninstallPackage: (packageName: String, displayName: String) -> Unit,
+    onIntenseCleanup: (packageName: String, displayName: String) -> Unit,
     onOpenSettings: (String) -> Unit,
     onDeleteFile: (RemnantItem) -> Unit,
     onCopyAdb: (String) -> Unit,
@@ -523,26 +737,46 @@ fun RemnantDetailSheet(
                 RemnantType.KEPT_DATA_PACKAGE -> {
                     val pkg = item.packageName.orEmpty()
                     Button(
-                        onClick = { onUninstallPackage(pkg) },
+                        onClick = { onUninstallPackage(pkg, item.displayName) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp)
                             .testTag("sheet_uninstall_button"),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
+                            containerColor = if (shizukuConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            contentColor = if (shizukuConnected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError,
                         ),
                     ) {
-                        Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(
+                            imageVector = if (shizukuConnected) Icons.Rounded.Bolt else Icons.Rounded.DeleteForever,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.sheet_action_uninstall))
+                        Text(
+                            text = stringResource(
+                                if (shizukuConnected) R.string.shizuku_uninstall_cta else R.string.sheet_action_uninstall
+                            )
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    FilledTonalButton(
+                        onClick = { onIntenseCleanup(pkg, item.displayName) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("sheet_intense_button"),
+                    ) {
+                        Icon(Icons.Rounded.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.sheet_action_intense))
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        FilledTonalButton(
+                        OutlinedButton(
                             onClick = { onOpenSettings(pkg) },
                             modifier = Modifier
                                 .weight(1f)

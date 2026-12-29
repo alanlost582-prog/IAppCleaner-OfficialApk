@@ -20,6 +20,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ConflictVerdict
 import com.example.data.DiagnosticResult
+import com.example.shizuku.ShizukuStatus
 import com.example.ui.components.AppBrandHeader
 import com.example.ui.components.CommandCopyBox
 import com.example.ui.components.onWarningContainerColor
@@ -68,11 +71,13 @@ fun ConflictScreen(
     onQuickQuery: (String) -> Unit,
     onClearQuery: () -> Unit,
     onPickApk: () -> Unit,
-    onUninstallPackage: (String) -> Unit,
+    onUninstallPackage: (packageName: String, displayName: String) -> Unit,
+    onIntenseCleanup: (packageName: String, displayName: String) -> Unit,
     onOpenSettings: (String) -> Unit,
     onCopyAdb: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val shizukuConnected = uiState.shizukuStatus == ShizukuStatus.CONNECTED
     val focusManager = LocalFocusManager.current
 
     LazyColumn(
@@ -262,7 +267,9 @@ fun ConflictScreen(
         items(uiState.diagnosticResults, key = { it.id }) { result ->
             DiagnosticResultCard(
                 result = result,
+                shizukuConnected = shizukuConnected,
                 onUninstallPackage = onUninstallPackage,
+                onIntenseCleanup = onIntenseCleanup,
                 onOpenSettings = onOpenSettings,
                 onCopyAdb = onCopyAdb,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -275,7 +282,9 @@ fun ConflictScreen(
 @Composable
 private fun DiagnosticResultCard(
     result: DiagnosticResult,
-    onUninstallPackage: (String) -> Unit,
+    shizukuConnected: Boolean,
+    onUninstallPackage: (packageName: String, displayName: String) -> Unit,
+    onIntenseCleanup: (packageName: String, displayName: String) -> Unit,
     onOpenSettings: (String) -> Unit,
     onCopyAdb: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -395,18 +404,27 @@ private fun DiagnosticResultCard(
                         result.verdict == ConflictVerdict.VERSION_DOWNGRADE
                     ) {
                         Button(
-                            onClick = { onUninstallPackage(result.packageName) },
+                            onClick = { onUninstallPackage(result.packageName, result.title) },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.error,
-                                contentColor = MaterialTheme.colorScheme.onError,
+                                containerColor = if (shizukuConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                                contentColor = if (shizukuConnected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError,
                             ),
                         ) {
-                            Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(
+                                imageVector = if (shizukuConnected) Icons.Rounded.Bolt else Icons.Rounded.DeleteForever,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.sheet_action_uninstall), maxLines = 1)
+                            Text(
+                                text = stringResource(
+                                    if (shizukuConnected) R.string.shizuku_uninstall_cta else R.string.sheet_action_uninstall
+                                ),
+                                maxLines = 1,
+                            )
                         }
                     }
                     OutlinedButton(
@@ -419,6 +437,18 @@ private fun DiagnosticResultCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(stringResource(R.string.sheet_action_settings), maxLines = 1)
                     }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                FilledTonalButton(
+                    onClick = { onIntenseCleanup(result.packageName, result.title) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("conflict_intense_cleanup_button"),
+                ) {
+                    Icon(Icons.Rounded.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.sheet_action_intense))
                 }
             }
         }

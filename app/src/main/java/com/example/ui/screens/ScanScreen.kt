@@ -71,6 +71,7 @@ import com.example.data.ScanFilter
 import com.example.data.formatTimestamp
 import com.example.ui.components.AppBrandHeader
 import com.example.ui.components.RemnantListCard
+import com.example.ui.components.ShizukuStatusBanner
 import com.example.ui.theme.CleanIllustrationBgLight
 import com.example.viewmodel.MainUiState
 
@@ -79,6 +80,7 @@ fun ScanScreen(
     uiState: MainUiState,
     loadIcon: (String) -> Drawable?,
     onStartScan: () -> Unit,
+    onShizukuAction: () -> Unit,
     onPickFolder: () -> Unit,
     onPickApk: () -> Unit,
     onSelectFilter: (ScanFilter) -> Unit,
@@ -95,6 +97,15 @@ fun ScanScreen(
             AppBrandHeader(
                 title = stringResource(R.string.app_name),
                 subtitle = stringResource(R.string.scan_subtitle),
+            )
+        }
+
+        item(key = "shizuku_banner") {
+            ShizukuStatusBanner(
+                status = uiState.shizukuStatus,
+                uidLabel = uiState.shizukuUidLabel,
+                onActionClick = onShizukuAction,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
 

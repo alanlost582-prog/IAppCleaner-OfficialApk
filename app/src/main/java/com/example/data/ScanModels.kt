@@ -28,6 +28,7 @@ data class RemnantItem(
     val lastModifiedMs: Long? = null,
     val signatureShort: String? = null,
     val detailNote: String? = null,
+    val detectedViaShizuku: Boolean = false,
 ) {
     val adbUninstallCommand: String?
         get() = packageName?.takeIf { it.isNotBlank() }?.let { "adb shell pm uninstall $it" }
@@ -69,8 +70,73 @@ data class DiagnosticResult(
 
 @Immutable
 data class UserPreferences(
-    val dynamicColorEnabled: Boolean = true,
+    val dynamicColorEnabled: Boolean = false,
     val includeSystemPackages: Boolean = false,
     val ignoredIds: Set<String> = emptySet(),
     val lastScanTimeMs: Long = 0L,
+)
+
+enum class CleanupStepStatus {
+    PENDING,
+    RUNNING,
+    SUCCESS,
+    ALREADY_CLEAN,
+    SKIPPED_NO_SHIZUKU,
+    FAILED,
+}
+
+@Immutable
+data class CleanupStepResult(
+    val id: String,
+    val title: String,
+    val commandOrAction: String,
+    val status: CleanupStepStatus,
+    val outputDetail: String = "",
+)
+
+enum class CleanupMode {
+    STANDARD_CONFIRMED,
+    SHIZUKU_STANDARD,
+    INTENSE_SHIZUKU,
+    INTENSE_LOCAL,
+}
+
+@Immutable
+data class CleanupReport(
+    val appLabel: String,
+    val packageName: String,
+    val mode: CleanupMode,
+    val isRunning: Boolean,
+    val overallSuccess: Boolean,
+    val needsShizukuOrAdb: Boolean,
+    val steps: List<CleanupStepResult>,
+    val fallbackAdbScript: String? = null,
+) {
+    val completedCount: Int
+        get() = steps.count { it.status == CleanupStepStatus.SUCCESS }
+
+    val cleanAlreadyCount: Int
+        get() = steps.count { it.status == CleanupStepStatus.ALREADY_CLEAN }
+
+    val pendingOrFailedCount: Int
+        get() = steps.count {
+            it.status == CleanupStepStatus.FAILED || it.status == CleanupStepStatus.SKIPPED_NO_SHIZUKU
+        }
+
+    val progressFraction: Float
+        get() {
+            if (steps.isEmpty()) return 0f
+            val finished = steps.count {
+                it.status != CleanupStepStatus.PENDING && it.status != CleanupStepStatus.RUNNING
+            }
+            return finished.toFloat() / steps.size.toFloat()
+        }
+}
+
+@Immutable
+data class VerificationPrompt(
+    val appLabel: String,
+    val packageName: String,
+    val usedShizuku: Boolean,
+    val lastCommandOutput: String? = null,
 )

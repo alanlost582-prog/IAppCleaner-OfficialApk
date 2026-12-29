@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.HelpOutline
@@ -146,12 +147,22 @@ fun GuideScreen(
             }
         }
 
+        item(key = "faq_shizuku") {
+            ExpandableGuideCard(
+                icon = Icons.Rounded.Bolt,
+                title = stringResource(R.string.guide_faq_shizuku_title),
+                body = stringResource(R.string.guide_faq_shizuku_body),
+                initiallyExpanded = true,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+
         item(key = "faq_1") {
             ExpandableGuideCard(
                 icon = Icons.Rounded.HelpOutline,
                 title = stringResource(R.string.guide_faq_1_title),
                 body = stringResource(R.string.guide_faq_1_body),
-                initiallyExpanded = true,
+                initiallyExpanded = false,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }

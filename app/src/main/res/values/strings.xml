@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">IAppClean</string>
+    <string name="app_name">IAppCleanS</string>
 
     <!-- Navigation -->
     <string name="nav_scan">Inicio</string>
@@ -7,7 +7,7 @@
     <string name="nav_guide">Guía</string>
 
     <!-- Scan Screen -->
-    <string name="scan_subtitle">Detecta restos que bloquean instalaciones</string>
+    <string name="scan_subtitle">Limpieza avanzada con Shizuku</string>
     <string name="scan_btn_start">Escanear restos</string>
     <string name="scan_btn_rescan">Volver a escanear</string>
     <string name="scan_btn_scanning">Analizando…</string>
@@ -19,6 +19,19 @@
     <string name="scan_action_folder">Analizar carpeta</string>
     <string name="scan_action_apk">Comprobar APK</string>
 
+    <!-- Shizuku Status Card -->
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_status_connected">Conectado (%1$s) · Listo para limpiar</string>
+    <string name="shizuku_status_permission">Shizuku activo · Falta autorizar permiso</string>
+    <string name="shizuku_status_not_running">Shizuku instalado pero detenido</string>
+    <string name="shizuku_status_not_installed">Shizuku no detectado (modo estándar)</string>
+    <string name="shizuku_btn_authorize">Autorizar</string>
+    <string name="shizuku_btn_open">Abrir</string>
+    <string name="shizuku_btn_refresh">Reintentar</string>
+    <string name="shizuku_desc_hint">Con Shizuku activo, IAppCleanS elimina paquetes fantasma ocultos y limpia carpetas residuales por sí mismo.</string>
+    <string name="shizuku_uninstall_cta">Borrar con Shizuku</string>
+    <string name="shizuku_running_uninstall">Eliminando restos con Shizuku…</string>
+
     <!-- Filter Chips -->
     <string name="filter_all">Todos</string>
     <string name="filter_kept_data">Datos retenidos</string>
@@ -27,7 +40,7 @@
 
     <!-- Empty & Clean States -->
     <string name="empty_clean_title">Todo se ve limpio</string>
-    <string name="empty_clean_desc">No encontramos apps desinstaladas con datos retenidos visibles en el sistema. Si una app como InShot sigue fallando, usa el buscador de Conflictos o analiza tu carpeta de Descargas.</string>
+    <string name="empty_clean_desc">No encontramos apps desinstaladas con datos retenidos visibles en el sistema. Si una app como InShot sigue fallando, usa Conflictos o activa Shizuku para un escaneo profundo.</string>
     <string name="empty_filter_title">Sin elementos en esta categoría</string>
     <string name="empty_filter_desc">Prueba con otro filtro o realiza un nuevo escaneo.</string>
     <string name="empty_folder_hint">Tip: Toca \"Analizar carpeta\" y selecciona Descargas o Android/data para buscar instaladores APK antiguos o carpetas huérfanas.</string>
@@ -37,6 +50,7 @@
     <string name="badge_medium_conflict">Residual</string>
     <string name="badge_system">Sistema</string>
     <string name="badge_ignored">Ignorado</string>
+    <string name="badge_shizuku">Shizuku</string>
     <string name="type_kept_data">Datos guardados (fantasma)</string>
     <string name="type_leftover_apk">Instalador APK residual</string>
     <string name="type_orphan_folder">Carpeta huérfana</string>
@@ -53,6 +67,7 @@
     <string name="sheet_why_folder">Esta carpeta tiene formato de paquete de Android, pero esa aplicación no aparece instalada actualmente en el dispositivo.</string>
     <string name="sheet_adb_title">Solución por ADB (si el sistema la oculta)</string>
     <string name="sheet_action_uninstall">Eliminar restos</string>
+    <string name="sheet_action_intense">Limpieza intensa</string>
     <string name="sheet_action_delete_file">Borrar archivo</string>
     <string name="sheet_action_settings">Info del sistema</string>
     <string name="sheet_action_copy_adb">Copiar ADB</string>
@@ -65,6 +80,45 @@
     <string name="msg_uninstall_launched">Abriendo desinstalador del sistema…</string>
     <string name="msg_item_ignored">Elemento añadido a ignorados</string>
     <string name="msg_item_restored">Elemento restaurado en los resultados</string>
+    <string name="msg_shizuku_not_installed">Shizuku no está instalado en este dispositivo</string>
+    <string name="msg_shizuku_open_error">No se pudo abrir Shizuku</string>
+
+    <!-- Post-Uninstall Verification Dialog -->
+    <string name="verify_dialog_title">¿Funcionó borrarlo?</string>
+    <string name="verify_dialog_body">Intentamos eliminar %1$s (%2$s). Comprueba si el conflicto desapareció o si aún no te deja instalarla.</string>
+    <string name="verify_dialog_yes">Sí, funcionó</string>
+    <string name="verify_dialog_no">No, no sirvió</string>
+    <string name="verify_dialog_no_hint">Si pulsas \"No, no sirvió\", IAppCleanS iniciará automáticamente una limpieza intensa y te mostrará el informe final.</string>
+
+    <!-- Intense Cleanup Progress & Results Screen -->
+    <string name="intense_title">Limpieza intensa en curso</string>
+    <string name="intense_subtitle">Eliminando registros ocultos y restos de %1$s</string>
+    <string name="intense_step_counter">Paso %1$d de %2$d</string>
+    <string name="result_title_success">¡Limpieza completada!</string>
+    <string name="result_title_partial">Limpieza parcial</string>
+    <string name="result_title_needs_shizuku">Acción adicional necesaria</string>
+    <string name="result_subtitle_confirmed">Confirmaste que los restos fueron eliminados correctamente.</string>
+    <string name="result_subtitle_intense_ok">Se ejecutó la limpieza intensa y no quedan registros del paquete en el sistema.</string>
+    <string name="result_subtitle_intense_partial">Algunos pasos completaron, pero aún quedan elementos por revisar o permisos pendientes.</string>
+    <string name="result_subtitle_no_shizuku">Sin Shizuku autorizado, Android bloquea el borrado profundo automático. Autoriza Shizuku o usa el script ADB de abajo.</string>
+    <string name="result_mode_standard">Desinstalación estándar confirmada</string>
+    <string name="result_mode_shizuku_std">Desinstalación con Shizuku</string>
+    <string name="result_mode_intense_shizuku">Limpieza intensa · Shizuku</string>
+    <string name="result_mode_intense_local">Limpieza intensa · Diagnóstico local</string>
+    <string name="result_stat_ok">Completados</string>
+    <string name="result_stat_clean">Ya limpios</string>
+    <string name="result_stat_pending">Pend./Fallos</string>
+    <string name="result_log_title">Detalle de la operación</string>
+    <string name="result_script_title">Script ADB completo de respaldo</string>
+    <string name="result_btn_rescan">Volver a escanear</string>
+    <string name="result_btn_home">Volver al inicio</string>
+    <string name="result_btn_retry_intense">Reintentar limpieza intensa</string>
+    <string name="step_status_pending">En espera</string>
+    <string name="step_status_running">Ejecutando…</string>
+    <string name="step_status_ok">Listo</string>
+    <string name="step_status_clean">Sin restos</string>
+    <string name="step_status_skipped">Requiere Shizuku</string>
+    <string name="step_status_failed">Falló</string>
 
     <!-- Conflict Checker Screen -->
     <string name="conflict_title">Diagnosticar conflicto</string>
@@ -86,19 +140,21 @@
 
     <!-- Guide & Settings Screen -->
     <string name="guide_title">Guía y ajustes</string>
-    <string name="guide_subtitle">Aprende a eliminar bloqueos paso a paso</string>
+    <string name="guide_subtitle">Configura Shizuku y el tema verde</string>
     <string name="guide_settings_title">Preferencias</string>
-    <string name="guide_pref_dynamic">Colores dinámicos (Material You)</string>
-    <string name="guide_pref_dynamic_desc">Adapta los tonos al fondo de pantalla en Android 12+</string>
+    <string name="guide_pref_dynamic">Usar colores del sistema</string>
+    <string name="guide_pref_dynamic_desc">Desactivado mantiene el tema verde de IAppCleanS</string>
     <string name="guide_pref_system">Incluir paquetes del sistema</string>
     <string name="guide_pref_system_desc">Muestra también componentes del sistema con datos retenidos</string>
     <string name="guide_pref_reset_ignored">Restablecer ignorados (%1$d)</string>
+    <string name="guide_faq_shizuku_title">¿Cómo activar Shizuku paso a paso?</string>
+    <string name="guide_faq_shizuku_body">1. Instala la app Shizuku desde Play Store o GitHub.\n2. Activa Opciones de desarrollador y Depuración inalámbrica.\n3. Inicia Shizuku con emparejamiento inalámbrico.\n4. Vuelve a IAppCleanS y pulsa \"Autorizar\" en la tarjeta superior.</string>
     <string name="guide_faq_1_title">¿Por qué \"Guardar datos\" impide instalar otra versión?</string>
     <string name="guide_faq_1_body">Cuando desinstalas una app marcando \"Conservar datos\", Android borra el icono pero deja el paquete registrado en memoria junto con su certificado de firma. Si luego intentas instalar una versión distinta (desde Play Store u otro APK), Android muestra error de conflicto con un paquete existente o incompatibilidad de actualización.</string>
-    <string name="guide_faq_2_title">Paso 1: Intenta borrarlo sin PC</string>
-    <string name="guide_faq_2_body">Si IAppClean detecta el paquete, toca \"Eliminar restos\" o \"Info del sistema\". En algunos teléfonos (Samsung, Xiaomi, Motorola), ve a Ajustes → Aplicaciones → Activar \"Mostrar sistema\", busca la app, entra en los 3 puntos y pulsa \"Desinstalar para todos los usuarios\".</string>
+    <string name="guide_faq_2_title">Paso 1: Intenta borrarlo con Shizuku o sin PC</string>
+    <string name="guide_faq_2_body">Si IAppCleanS detecta el paquete, toca \"Borrar con Shizuku\" o \"Eliminar restos\". Al terminar, te preguntaremos si funcionó: si respondes \"No, no sirvió\", se ejecutará la limpieza intensa automática.</string>
     <string name="guide_faq_3_title">Paso 2: Eliminación definitiva por ADB</string>
-    <string name="guide_faq_3_body">Si la app no aparece ni en Ajustes del sistema, conecta el teléfono a una PC con Depuración USB activada (o usa una app ADB local) y ejecuta estos comandos para limpiar el registro fantasma:</string>
+    <string name="guide_faq_3_body">Si no puedes usar Shizuku en el teléfono, conéctalo a una PC con Depuración USB activada y ejecuta estos comandos para limpiar el registro fantasma:</string>
     <string name="guide_cmd_list_label">Listar paquetes con datos guardados:</string>
     <string name="guide_cmd_remove_label">Eliminar restos de un paquete:</string>
     <string name="guide_faq_4_title">¿Es seguro eliminar restos?</string>
@@ -108,7 +164,8 @@
     <string name="cd_app_icon">Icono de %1$s</string>
     <string name="cd_clear_search">Limpiar búsqueda</string>
     <string name="cd_copy_command">Copiar comando</string>
-    <string name="cd_clean_illustration">Ilustración de limpieza sin conflictos</string>
-    <string name="cd_app_logo">Logotipo de IAppClean</string>
+    <string name="cd_clean_illustration">Ilustración de limpieza verde sin conflictos</string>
+    <string name="cd_app_logo">Logotipo de IAppCleanS</string>
     <string name="cd_delete_file">Borrar archivo residual</string>
+    <string name="cd_shizuku_status">Estado de Shizuku</string>
 </resources>

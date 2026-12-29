@@ -24,7 +24,7 @@ class PreferencesRepository(private val context: Context) {
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
         UserPreferences(
-            dynamicColorEnabled = prefs[Keys.DYNAMIC_COLOR] ?: true,
+            dynamicColorEnabled = prefs[Keys.DYNAMIC_COLOR] ?: false,
             includeSystemPackages = prefs[Keys.INCLUDE_SYSTEM] ?: false,
             ignoredIds = prefs[Keys.IGNORED_IDS] ?: emptySet(),
             lastScanTimeMs = prefs[Keys.LAST_SCAN_TIME] ?: 0L,

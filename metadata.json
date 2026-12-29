@@ -1,6 +1,6 @@
 {
-  "name": "IAppClean",
-  "description": "Detecta y ayuda a eliminar restos de aplicaciones desinstaladas con datos guardados y archivos APK en conflicto que impiden instalar nuevas versiones.",
+  "name": "IAppCleanS",
+  "description": "Versión verde con soporte Shizuku para detectar y eliminar restos de aplicaciones, confirmar si funcionó y ejecutar una limpieza intensa automática con informe de resultados.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "IAppClean"
+rootProject.name = "IAppCleanS"
 
 include(":app")
